@@ -6,6 +6,8 @@ A tiny Chrome extension for spaced review of NeetCode problems (algorithms and S
 - **List page:** each problem you've marked gets a small dot in its last color, next to the solved check.
 - **Toolbar icon:** the number is how many problems are due today. Click it to see the **Today** list, and click a title to open the problem.
 
+![Problem page: red, yellow and green dots next to the title, with the next review date below](screenshots/problem.png)
+
 ![List page: a dot in each problem's last color, next to the solved check](screenshots/list.png)
 
 | Color  | Next review |
