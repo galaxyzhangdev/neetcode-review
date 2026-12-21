@@ -2,7 +2,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin: 0 12px;
+  margin: 0 12px 0 calc(12px + 0.8em); /* ~one character of space after the title */
   padding: 7px 12px;
   border-radius: 999px;
   background: rgba(120, 120, 128, 0.12);
