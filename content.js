@@ -80,6 +80,13 @@ function renderList() {
       cell.append(dot);
     }
     if (dot.style.background !== COLORS[p.c]) dot.style.background = COLORS[p.c];
+    // Center the dot in the gap between the solved check and the problem title.
+    const check = [...cell.children].find(el => el !== dot);
+    if (check) {
+      const mid = (check.getBoundingClientRect().right + a.getBoundingClientRect().left) / 2;
+      const left = `${Math.round(mid - cell.getBoundingClientRect().left - dot.offsetWidth / 2)}px`;
+      if (check.offsetWidth && dot.style.left !== left) dot.style.left = left;
+    }
   }
 }
 
@@ -97,6 +104,7 @@ allProblems().then(list => {
   data = Object.fromEntries(list.map(p => [p.slug, p]));
   render();
   new MutationObserver(render).observe(document.body, { childList: true, subtree: true });
+  addEventListener('resize', render);
 });
 
 chrome.storage.onChanged.addListener(changes => {
