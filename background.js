@@ -7,8 +7,30 @@ async function updateBadge() {
   chrome.action.setBadgeTextColor?.({ color: '#FFFFFF' });
 }
 
-chrome.runtime.onInstalled.addListener(() => chrome.alarms.create('tick', { periodInMinutes: 30 }));
-chrome.runtime.onStartup.addListener(updateBadge);
-chrome.alarms.onAlarm.addListener(updateBadge);
+// Move ratings kept only on this computer (older versions, or a full sync
+// quota) into Chrome sync. The newer copy of each problem wins.
+async function moveLocalToSync() {
+  const [local, sync] = await Promise.all([chrome.storage.local.get(null), chrome.storage.sync.get(null)]);
+  const move = {}, stale = [];
+  for (const [k, v] of Object.entries(local)) {
+    if (!k.startsWith(PREFIX)) continue;
+    if (!sync[k] || stamp(v) >= stamp(sync[k])) move[k] = v;
+    else stale.push(k);
+  }
+  if (stale.length) await chrome.storage.local.remove(stale);
+  if (Object.keys(move).length) await saveProblems(move);
+}
+
+async function tick() {
+  await moveLocalToSync().catch(() => {});
+  await updateBadge();
+}
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.alarms.create('tick', { periodInMinutes: 30 });
+  tick();
+});
+chrome.runtime.onStartup.addListener(tick);
+chrome.alarms.onAlarm.addListener(tick);
 chrome.storage.onChanged.addListener(updateBadge);
 updateBadge();

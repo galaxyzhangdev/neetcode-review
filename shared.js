@@ -13,11 +13,58 @@ function schedule(prev, c) {
   return { c, iv, d: today(), due: addDays(today(), iv) };
 }
 
-async function allProblems() {
-  const all = await chrome.storage.local.get(null);
-  return Object.entries(all)
-    .filter(([k]) => k.startsWith(PREFIX))
-    .map(([k, v]) => ({ slug: k.slice(PREFIX.length), ...v }));
+// Ratings live in chrome.storage.sync so they follow you to every computer
+// signed in to the same Chrome profile. If sync is full or refuses a write,
+// that problem is kept in chrome.storage.local on this computer instead.
+const stamp = v => v.at || Date.parse(v.d) || 0;
+
+function mergeInto(out, items) {
+  for (const [k, v] of Object.entries(items || {})) {
+    if (!k.startsWith(PREFIX) || !v || !v.c) continue;
+    const slug = k.slice(PREFIX.length);
+    if (!out[slug] || stamp(v) >= stamp(out[slug])) out[slug] = { ...v, slug };
+  }
+  return out;
 }
+
+async function allProblems() {
+  const [local, sync] = await Promise.all([chrome.storage.local.get(null), chrome.storage.sync.get(null)]);
+  return Object.values(mergeInto(mergeInto({}, local), sync));
+}
+
+async function saveProblems(items) {
+  try {
+    await chrome.storage.sync.set(items);
+    await chrome.storage.local.remove(Object.keys(items));
+  } catch (e) {
+    for (const [k, v] of Object.entries(items)) {
+      try {
+        await chrome.storage.sync.set({ [k]: v });
+        await chrome.storage.local.remove(k);
+      } catch (e) {
+        await chrome.storage.local.set({ [k]: v });
+      }
+    }
+  }
+}
+
+// Merge a dump of "nr:slug" items (old local data, or an export) into storage.
+// The most recent rating of each problem wins.
+async function importItems(items) {
+  const current = mergeInto({}, Object.fromEntries((await allProblems()).map(p => [PREFIX + p.slug, p])));
+  const changed = {};
+  for (const [slug, v] of Object.entries(mergeInto({}, items))) {
+    if (!current[slug] || stamp(v) > stamp(current[slug])) {
+      const { slug: _, ...rest } = v;
+      changed[PREFIX + slug] = rest;
+    }
+  }
+  if (Object.keys(changed).length) await saveProblems(changed);
+  return Object.keys(changed).length;
+}
+
+const urlOf = p => p.url || (p.site === 'l'
+  ? `https://leetcode.com/problems/${p.slug}/`
+  : `https://neetcode.io/problems/${p.slug}/question`);
 
 const dueToday = list => list.filter(p => p.due <= today());

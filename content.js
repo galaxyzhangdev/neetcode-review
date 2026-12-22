@@ -13,10 +13,9 @@ function rate(slug, c, title) {
   if (cur && cur.c === c && cur.d === today()) return;
   // Changing your mind on the same day doesn't count as another review.
   const prev = cur && cur.d === today() ? cur.prev : cur && { c: cur.c, iv: cur.iv };
-  const url = location.host === 'leetcode.com'
-    ? `https://leetcode.com/problems/${slug}/`
-    : `https://neetcode.io/problems/${slug}/question`;
-  chrome.storage.local.set({ [PREFIX + slug]: { ...schedule(prev, c), prev: prev || null, title, url } });
+  const v = { ...schedule(prev, c), prev: prev || null, title, at: Date.now() };
+  if (location.host === 'leetcode.com') v.site = 'l';
+  saveProblems({ [PREFIX + slug]: v });
 }
 
 function renderProblem() {
@@ -100,18 +99,19 @@ function render() {
   });
 }
 
-allProblems().then(list => {
-  data = Object.fromEntries(list.map(p => [p.slug, p]));
-  render();
+function load() {
+  return allProblems().then(list => {
+    data = Object.fromEntries(list.map(p => [p.slug, p]));
+    render();
+  });
+}
+
+load().then(() => {
   new MutationObserver(render).observe(document.body, { childList: true, subtree: true });
   addEventListener('resize', render);
 });
 
+// Changes from this tab, another tab, or another computer through Chrome sync.
 chrome.storage.onChanged.addListener(changes => {
-  for (const [k, { newValue }] of Object.entries(changes)) {
-    if (!k.startsWith(PREFIX)) continue;
-    const slug = k.slice(PREFIX.length);
-    newValue ? (data[slug] = { slug, ...newValue }) : delete data[slug];
-  }
-  render();
+  if (Object.keys(changes).some(k => k.startsWith(PREFIX))) load();
 });
