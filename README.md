@@ -1,6 +1,6 @@
-# NeetCode Review
+# Spaced Review for NeetCode
 
-A tiny Chrome extension for spaced review of NeetCode problems (algorithms and SQL).
+A tiny Chrome extension for spaced review of NeetCode problems (algorithms and SQL). Not affiliated with NeetCode or LeetCode.
 
 - **Problem page:** a pill with three dots next to the title. Red, yellow or green, depending on how it went. The line under the title tells you when to review it next.
 - **List page:** each problem you've marked gets a small dot in its last color, next to the solved check.
@@ -20,7 +20,7 @@ Red resets the interval to one day. Changing the color on the same day just repl
 
 The same problem on leetcode.com counts too when its URL slug matches NeetCode's (for example `valid-anagram`). Some NeetCode problems use their own slug (Two Sum is `two-integer-sum`), and those are tracked separately.
 
-Your ratings sync across computers through Chrome sync (`chrome.storage.sync`), so a problem marked on your Mac shows up on your Windows PC too. For that, sign in to Chrome with the same Google account on both, with sync on and **Extensions** included. Nothing is sent anywhere else: no accounts, no servers.
+Your ratings sync across computers through Chrome sync (`chrome.storage.sync`), so a problem marked on your Mac shows up on your Windows PC too. For that, sign in to Chrome with the same Google account on both, with sync on and **Extensions** included. Nothing is sent anywhere else: no accounts, no servers. See the [privacy policy](PRIVACY.md).
 
 Chrome sync holds up to about 500 problems. Past that, new ratings are kept on the computer where you made them, and move into sync on their own once there's room. **Export** and **Import** at the bottom of the popup copy all your ratings as text, as a backup or to move them by hand.
 
@@ -40,7 +40,7 @@ The extension ID is fixed by the `key` in `manifest.json` (it's `mdmpljgcjkfpmad
 
 Version 1.0 kept ratings only on each computer, under an ID that came from the folder path. 1.1 has a fixed ID, so Chrome sees it as a new extension. To keep what you rated with 1.0, do this on each computer **before** updating:
 
-1. In `chrome://extensions`, find NeetCode Review and click **service worker**, then open the **Console** tab.
+1. In `chrome://extensions`, find the extension and click **service worker**, then open the **Console** tab.
 2. Paste this and press Enter. It copies your ratings to the clipboard:
    ```js
    copy(JSON.stringify(await chrome.storage.local.get(null)))

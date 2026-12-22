@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "NeetCode Review",
+  "name": "Spaced Review for NeetCode",
   "version": "1.1.0",
-  "description": "Mark NeetCode problems red, yellow or green and see what to review today.",
+  "description": "Rate NeetCode problems red, yellow or green, get reminded when to review them, and sync across computers.",
   "permissions": [
     "storage",
     "alarms"
