@@ -28,7 +28,7 @@
 }
 .nr-mark {
   position: absolute;
-  left: calc(50% + 29px); /* fallback; content.js centers it between check and title */
+  left: calc(50% + 18px); /* fallback; content.js centers it after the status icon */
   top: 50%;
   width: 11px;
   height: 11px;

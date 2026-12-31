@@ -40,7 +40,7 @@ function renderProblem() {
       b.onclick = e => {
         e.preventDefault();
         e.stopPropagation();
-        rate(slug, c, h1.innerText.trim() || document.title.split(' - ')[0]);
+        rate(slug, c, h1.textContent.trim() || document.title.split(' - ')[0]);
       };
       pill.append(b);
     }
@@ -66,26 +66,41 @@ function renderProblem() {
   if (note.textContent !== label(p)) note.textContent = label(p);
 }
 
-function renderList() {
-  for (const a of document.querySelectorAll('tr a[href*="/problems/"]')) {
-    const cell = a.closest('tr').cells[0];
+// A list row can link to the same problem on NeetCode and on LeetCode, under
+// different names. Decide per row, so one unrated link can't undo another.
+function ratingFor(row) {
+  for (const a of row.querySelectorAll('a[href*="/problems/"]')) {
     const p = data[slugOf(new URL(a.href).pathname)];
-    let dot = cell.querySelector('.nr-mark');
-    if (!p) { dot?.remove(); continue; }
-    if (!dot) {
-      dot = document.createElement('span');
-      dot.className = 'nr-mark';
-      if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
-      cell.append(dot);
-    }
-    if (dot.style.background !== COLORS[p.c]) dot.style.background = COLORS[p.c];
-    // Center the dot in the gap between the solved check and the problem title.
-    const check = [...cell.children].find(el => el !== dot);
-    if (check) {
-      const mid = (check.getBoundingClientRect().right + a.getBoundingClientRect().left) / 2;
-      const left = `${Math.round(mid - cell.getBoundingClientRect().left - dot.offsetWidth / 2)}px`;
-      if (check.offsetWidth && dot.style.left !== left) dot.style.left = left;
-    }
+    if (p) return p;
+  }
+}
+
+// Center the dot between the status icon and the right edge of its cell,
+// so it never lands on a neighbouring column (NeetCode added a Save column).
+const dotLeft = (icon, cell, width) => Math.round((icon.right + cell.right) / 2 - cell.left - width / 2);
+
+function markRow(cell, p) {
+  let dot = cell.querySelector('.nr-mark');
+  if (!p) return dot?.remove();
+  if (!dot) {
+    dot = document.createElement('span');
+    dot.className = 'nr-mark';
+    if (getComputedStyle(cell).position === 'static') cell.style.position = 'relative';
+    cell.append(dot);
+  }
+  // Chrome reads colors back as rgb(), so track the rating on the element itself.
+  if (dot.dataset.c !== p.c) { dot.dataset.c = p.c; dot.style.background = COLORS[p.c]; }
+  const icon = cell.querySelector('svg, img');
+  if (icon && icon.getBoundingClientRect().width) {
+    const left = `${dotLeft(icon.getBoundingClientRect(), cell.getBoundingClientRect(), dot.offsetWidth)}px`;
+    if (dot.style.left !== left) dot.style.left = left;
+  }
+}
+
+function renderList() {
+  for (const row of document.querySelectorAll('tr')) {
+    if (!row.cells[0] || !row.querySelector('a[href*="/problems/"]')) continue;
+    try { markRow(row.cells[0], ratingFor(row)); } catch (e) { /* skip this row only */ }
   }
 }
 
@@ -95,7 +110,9 @@ function render() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
-    try { renderProblem(); renderList(); } catch (e) { /* page changed under us; try next time */ }
+    // Separate, so a failure on one part of the page doesn't hide the other.
+    try { renderProblem(); } catch (e) { /* page changed under us; try next time */ }
+    try { renderList(); } catch (e) { /* same */ }
   });
 }
 

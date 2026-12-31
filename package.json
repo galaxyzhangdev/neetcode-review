@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "scripts": { "test": "TZ=America/Toronto node --test test/*.test.js" },
+  "devDependencies": { "jsdom": "^24.1.3" }
+}

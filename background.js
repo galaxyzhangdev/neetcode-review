@@ -26,10 +26,11 @@ async function tick() {
   await updateBadge();
 }
 
-chrome.runtime.onInstalled.addListener(() => {
-  chrome.alarms.create('tick', { periodInMinutes: 30 });
-  tick();
-});
+// Chrome may drop alarms on restart or update, so make sure ours exists
+// every time the service worker starts.
+chrome.alarms.get('tick').then(a => a || chrome.alarms.create('tick', { periodInMinutes: 30 }));
+
+chrome.runtime.onInstalled.addListener(tick);
 chrome.runtime.onStartup.addListener(tick);
 chrome.alarms.onAlarm.addListener(tick);
 chrome.storage.onChanged.addListener(updateBadge);

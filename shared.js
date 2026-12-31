@@ -9,7 +9,7 @@ const daysUntil = s => Math.round((Date.parse(s) - Date.parse(today())) / 864e5)
 
 // red: tomorrow, yellow: 3 days, green: 7 days, doubling on each green in a row.
 function schedule(prev, c) {
-  const iv = c === 'r' ? 1 : c === 'y' ? 3 : prev && prev.c === 'g' ? prev.iv * 2 : 7;
+  const iv = c === 'r' ? 1 : c === 'y' ? 3 : prev && prev.c === 'g' ? Math.max(7, (prev.iv || 0) * 2) : 7;
   return { c, iv, d: today(), due: addDays(today(), iv) };
 }
 
@@ -20,7 +20,8 @@ const stamp = v => v.at || Date.parse(v.d) || 0;
 
 function mergeInto(out, items) {
   for (const [k, v] of Object.entries(items || {})) {
-    if (!k.startsWith(PREFIX) || !v || !v.c) continue;
+    // Skip anything that isn't a rating, e.g. a hand-edited import.
+    if (!k.startsWith(PREFIX) || !v || !COLORS[v.c] || !/^\d{4}-\d\d-\d\d$/.test(v.due)) continue;
     const slug = k.slice(PREFIX.length);
     if (!out[slug] || stamp(v) >= stamp(out[slug])) out[slug] = { ...v, slug };
   }

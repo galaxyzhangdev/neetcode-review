@@ -23,8 +23,12 @@ allProblems().then(show);
 
 $('export').onclick = async () => {
   const items = Object.fromEntries((await allProblems()).map(({ slug, ...v }) => [PREFIX + slug, v]));
-  await navigator.clipboard.writeText(JSON.stringify(items));
-  say(`Copied ${Object.keys(items).length} problems`);
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(items));
+    say(`Copied ${Object.keys(items).length} problems`);
+  } catch (e) {
+    say("Couldn't copy. Click Export again");
+  }
 };
 
 $('import').onclick = () => { $('paste').hidden = !$('paste').hidden; $('data').focus(); };
