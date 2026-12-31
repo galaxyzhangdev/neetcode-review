@@ -1,0 +1,8 @@
+# Keep GitHub's Download ZIP close to the extension itself.
+test/ export-ignore
+scripts/ export-ignore
+screenshots/ export-ignore
+.github/ export-ignore
+package.json export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

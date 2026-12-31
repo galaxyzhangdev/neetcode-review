@@ -1,0 +1,37 @@
+# Publishes the Chrome Web Store zip as a GitHub Release whenever the version
+# in manifest.json changes on main. Download the zip from Releases and upload it
+# to the store as is.
+name: Release store zip
+
+on:
+  push:
+    branches: [main]
+    paths: [manifest.json, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+      - name: Create the release if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(node -p "require('./manifest.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then
+            echo "v$v already released"
+          else
+            gh release create "v$v" "dist/spaced-review-for-neetcode-$v.zip" \
+              --target "$GITHUB_SHA" --title "v$v" \
+              --notes "Upload spaced-review-for-neetcode-$v.zip to the Chrome Web Store as is."
+          fi

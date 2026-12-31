@@ -4,6 +4,8 @@ A tiny Chrome extension for spaced review of NeetCode problems (algorithms and S
 
 **[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/onbjnocaoeafnadffbbkfehikogkgohp)**
 
+Store package: download `spaced-review-for-neetcode-<version>.zip` from [Releases](https://github.com/galaxyzhangdev/neetcode-review/releases/latest) and upload it to the Chrome Web Store as is.
+
 - **Problem page:** a pill with three dots next to the title. Red, yellow or green, depending on how it went. The line under the title tells you when to review it next.
 - **List page:** each problem you've marked gets a small dot in its last color, next to the solved check.
 - **Toolbar icon:** the number is how many problems are due today. Click it to see the **Today** list, and click a title to open the problem.
@@ -53,6 +55,6 @@ To run your own copy from source:
 
 To update, pull or re-download, then press the reload button on the extension's card.
 
-To run the tests (Node 22+): `npm install`, then `npm test`. To build the Chrome Web Store upload: `npm run build`, which zips the extension files into `dist/spaced-review-for-neetcode-<version>.zip`. Use that zip for the store rather than GitHub's Download ZIP, which puts everything inside a folder and adds the tests and screenshots.
+To run the tests (Node 22+): `npm install`, then `npm test`. To build the Chrome Web Store upload: `npm run build`, which zips the extension files into `dist/spaced-review-for-neetcode-<version>.zip`. The same zip is attached to each [release](https://github.com/galaxyzhangdev/neetcode-review/releases) automatically when the version in `manifest.json` changes. GitHub's Download ZIP puts everything inside a folder, so it can't go to the store as is.
 
 A copy loaded from source gets its own extension ID, which Chrome makes from the folder's location. So its ratings are kept apart from the store copy, and from copies loaded from other folders or computers. Use **Export** and **Import** to move ratings between them.
