@@ -2,6 +2,8 @@
 
 A tiny Chrome extension for spaced review of NeetCode problems (algorithms and SQL). Not affiliated with NeetCode or LeetCode.
 
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/onbjnocaoeafnadffbbkfehikogkgohp)**
+
 - **Problem page:** a pill with three dots next to the title. Red, yellow or green, depending on how it went. The line under the title tells you when to review it next.
 - **List page:** each problem you've marked gets a small dot in its last color, next to the solved check.
 - **Toolbar icon:** the number is how many problems are due today. Click it to see the **Today** list, and click a title to open the problem.
@@ -26,17 +28,34 @@ Chrome sync holds up to about 500 problems. Past that, new ratings are kept on t
 
 ## Install
 
+1. Open the extension's [Chrome Web Store page](https://chromewebstore.google.com/detail/onbjnocaoeafnadffbbkfehikogkgohp) and click **Add to Chrome**.
+2. Pin it from the puzzle icon in the toolbar so you can see the count.
+
+Chrome updates it on its own.
+
+## Files
+
+```
+manifest.json   extension config (Manifest V3)
+shared.js       colors, dates, the review schedule and storage
+content.js      pill on problem pages, dots on list pages
+background.js   toolbar badge, moves local-only ratings into sync
+popup.html/js   the Today list, export and import
+```
+
+## Development
+
+To run your own copy from source:
+
 1. Download this repo (Code → Download ZIP) and unzip it, or `git clone` it.
-2. Open `chrome://extensions`.
-3. Turn on **Developer mode** (top right).
-4. Click **Load unpacked** and choose the `neetcode-review` folder.
-5. Pin the extension from the puzzle icon in the toolbar so you can see the count.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the `neetcode-review` folder.
 
-To update, pull or re-download, then press the reload button on the extension's card in `chrome://extensions`.
+To update, pull or re-download, then press the reload button on the extension's card.
 
-The extension ID is fixed by the `key` in `manifest.json` (it's `mdmpljgcjkfpmadnemcjpjcfdehoeemg`), so every computer shares the same synced data. Remove the `key` line if you ever upload it to the Chrome Web Store, which assigns its own.
+The `key` in `manifest.json` fixes this source build's ID to `mdmpljgcjkfpmadnemcjpjcfdehoeemg`, so it shares synced data across your own computers. The Chrome Web Store build has its own ID (`onbjnocaoeafnadffbbkfehikogkgohp`). Chrome treats the two as separate extensions, so their ratings don't mix. Use **Export** and **Import** to move ratings between them. The store package is built without the `key` line.
 
-## Updating from 1.0
+### Updating a source build from 1.0
 
 Version 1.0 kept ratings only on each computer, under an ID that came from the folder path. 1.1 has a fixed ID, so Chrome sees it as a new extension. To keep what you rated with 1.0, do this on each computer **before** updating:
 
@@ -50,13 +69,3 @@ Version 1.0 kept ratings only on each computer, under an ID that came from the f
 5. Click the toolbar icon, then **Import**, paste, and click **Merge**.
 
 Do it on both computers and the ratings from each are merged, newest rating per problem winning.
-
-## Files
-
-```
-manifest.json   extension config (Manifest V3)
-shared.js       colors, dates, the review schedule and storage
-content.js      pill on problem pages, dots on list pages
-background.js   toolbar badge, moves local-only ratings into sync
-popup.html/js   the Today list, export and import
-```
