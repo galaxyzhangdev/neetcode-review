@@ -53,7 +53,7 @@ To run your own copy from source:
 
 To update, pull or re-download, then press the reload button on the extension's card.
 
-To run the tests (Node 20+): `npm install`, then `npm test`.
+To run the tests (Node 22+): `npm install`, then `npm test`. To build the Chrome Web Store upload: `npm run build`, which writes `dist/spaced-review-for-neetcode-<version>.zip` without the `key` line. Don't upload GitHub's Download ZIP to the store: it includes the `key` and the store rejects it.
 
 The `key` in `manifest.json` fixes this source build's ID to `mdmpljgcjkfpmadnemcjpjcfdehoeemg`, so it shares synced data across your own computers. The Chrome Web Store build has its own ID (`onbjnocaoeafnadffbbkfehikogkgohp`). Chrome treats the two as separate extensions, so their ratings don't mix. Use **Export** and **Import** to move ratings between them. The store package is built without the `key` line.
 
