@@ -1,6 +1,6 @@
 // Builds the Chrome Web Store upload: dist/spaced-review-for-neetcode-<version>.zip
-// The store gives the item its own ID, so the zip must not carry our dev "key"
-// (the store rejects it: "key field value in the manifest doesn't match").
+// It's the repo's extension files as they are. The store gives the item its own ID
+// and rejects a manifest "key" that doesn't match it, so the build refuses one.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
@@ -11,7 +11,7 @@ const FILES = ['manifest.json', 'shared.js', 'content.js', 'content.css', 'backg
 
 function storeManifest() {
   const m = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
-  delete m.key;
+  if ('key' in m) throw new Error('manifest.json has a "key"; the Chrome Web Store would reject this package');
   return m;
 }
 
@@ -44,9 +44,7 @@ function zip(entries) {
 
 function build() {
   const m = storeManifest();
-  const entries = FILES.map(f => [f, f === 'manifest.json'
-    ? Buffer.from(JSON.stringify(m, null, 2) + '\n')
-    : fs.readFileSync(path.join(root, f))]);
+  const entries = FILES.map(f => [f, fs.readFileSync(path.join(root, f))]);
   const out = path.join(root, 'dist', `spaced-review-for-neetcode-${m.version}.zip`);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, zip(entries));

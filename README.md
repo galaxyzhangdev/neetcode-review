@@ -53,21 +53,6 @@ To run your own copy from source:
 
 To update, pull or re-download, then press the reload button on the extension's card.
 
-To run the tests (Node 22+): `npm install`, then `npm test`. To build the Chrome Web Store upload: `npm run build`, which writes `dist/spaced-review-for-neetcode-<version>.zip` without the `key` line. Don't upload GitHub's Download ZIP to the store: it includes the `key` and the store rejects it.
+To run the tests (Node 22+): `npm install`, then `npm test`. To build the Chrome Web Store upload: `npm run build`, which zips the extension files into `dist/spaced-review-for-neetcode-<version>.zip`. Use that zip for the store rather than GitHub's Download ZIP, which puts everything inside a folder and adds the tests and screenshots.
 
-The `key` in `manifest.json` fixes this source build's ID to `mdmpljgcjkfpmadnemcjpjcfdehoeemg`, so it shares synced data across your own computers. The Chrome Web Store build has its own ID (`onbjnocaoeafnadffbbkfehikogkgohp`). Chrome treats the two as separate extensions, so their ratings don't mix. Use **Export** and **Import** to move ratings between them. The store package is built without the `key` line.
-
-### Updating a source build from 1.0
-
-Version 1.0 kept ratings only on each computer, under an ID that came from the folder path. 1.1 has a fixed ID, so Chrome sees it as a new extension. To keep what you rated with 1.0, do this on each computer **before** updating:
-
-1. In `chrome://extensions`, find the extension and click **service worker**, then open the **Console** tab.
-2. Paste this and press Enter. It copies your ratings to the clipboard:
-   ```js
-   copy(JSON.stringify(await chrome.storage.local.get(null)))
-   ```
-3. Paste it into a note so it isn't lost.
-4. Remove the old extension, update the folder, and **Load unpacked** again.
-5. Click the toolbar icon, then **Import**, paste, and click **Merge**.
-
-Do it on both computers and the ratings from each are merged, newest rating per problem winning.
+A copy loaded from source gets its own extension ID, which Chrome makes from the folder's location. So its ratings are kept apart from the store copy, and from copies loaded from other folders or computers. Use **Export** and **Import** to move ratings between them.
